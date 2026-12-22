@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.dist-info/
+.env
+
+# Docker
+.dockerinit
+
+# Streamlit
+.st_repl_cache/
+
+# Ollama
+ollama/
+
+# Data files (large)
+corpus/raw/*.pdf
+corpus/processed/
+datasets/*.json
+outputs/
+
+# Temporary
+temp/
+tmp/

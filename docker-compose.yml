@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # FastAPI Backend
+  api:
+    build: .
+    container-name: cep-rag-api
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_MODEL=llama3.2
+      - OLLAMA_BASE_URL=host.docker.internal:11434
+      - RRF_ALPHA=0.7
+      - MAX_ITERATIONS=3
+      - GOLDEN_DATASET_PATH=/app/datasets/golden_dataset.json
+    volumes:
+      - ./:/app
+      - ./datasets:/app/datasets
+      - ./corpus:/app/corpus
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  # Ollama LLM Service
+  ollama:
+    image: ollama/ollama
+    container-name: cep-ollama
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+  # Streamlit UI
+  streamlit:
+    build: .
+    container-name: cep-rag-ui
+    ports:
+      - "8501:8501"
+    environment:
+      - OLLAMA_MODEL=llama3.2
+      - OLLAMA_BASE_URL=host.docker.internal:11434
+      - RRF_ALPHA=0.7
+      - MAX_ITERATIONS=3
+      - GOLDEN_DATASET_PATH=/app/datasets/golden_dataset.json
+    volumes:
+      - ./:/app
+      - ./datasets:/app/datasets
+      - ./corpus:/app/corpus
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  ollama_data:
